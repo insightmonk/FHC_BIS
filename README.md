@@ -13,7 +13,7 @@ python3 -m http.server 8000 --directory public
 
 ## Login
 
-The app opens on a login / sign-up screen (sign up: first name, last name, email, mobile number, password).
+The app opens on a login / sign-up screen (sign up: email and a password of at least 6 characters).
 Accounts are stored in the browser's localStorage with salted SHA-256 password hashes, so they exist only in the
 browser where they were created. This is a demo gate, not real security.
 

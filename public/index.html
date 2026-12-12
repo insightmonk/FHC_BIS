@@ -4857,18 +4857,10 @@ html.auth-locked .au { display: flex; }
     <form id="au-signup" novalidate>
       <h1>Create your account</h1>
       <p class="au__sub">It takes less than a minute.</p>
-      <div class="au__row">
-        <label class="au__f"><span>First name</span>
-          <input type="text" name="firstName" autocomplete="given-name" placeholder="Jane" required><small></small></label>
-        <label class="au__f"><span>Last name</span>
-          <input type="text" name="lastName" autocomplete="family-name" placeholder="Doe" required><small></small></label>
-      </div>
       <label class="au__f"><span>Email</span>
         <input type="email" name="email" autocomplete="email" placeholder="you@company.com" required><small></small></label>
-      <label class="au__f"><span>Mobile number</span>
-        <input type="tel" name="mobile" autocomplete="tel" placeholder="+1 207 555 0123" required><small></small></label>
       <label class="au__f"><span>Password</span>
-        <div class="au__pw"><input type="password" name="password" autocomplete="new-password" placeholder="At least 8 characters" required>
+        <div class="au__pw"><input type="password" name="password" autocomplete="new-password" placeholder="At least 6 characters" required>
           <button type="button" data-au-eye>Show</button></div><small></small></label>
       <button type="submit" class="au__submit">Create account</button>
       <p class="au__alt">Already have an account? <button type="button" data-au-tab="login">Log in</button></p>
@@ -18874,10 +18866,7 @@ FHC.page("whitespace", {
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const RULES = {
     email: (v) => (!v ? "Enter your email." : !EMAIL_RE.test(v) ? "Enter a valid email address." : ""),
-    firstName: (v) => (!v ? "Enter your first name." : ""),
-    lastName: (v) => (!v ? "Enter your last name." : ""),
-    mobile: (v) => (!v ? "Enter your mobile number." : !/^\+?[0-9][0-9\s\-()]{6,18}$/.test(v) || v.replace(/\D/g, "").length < 7 ? "Enter a valid mobile number." : ""),
-    password: (v, signup) => (!v ? "Enter your password." : signup && v.length < 8 ? "Use at least 8 characters." : ""),
+    password: (v, signup) => (!v ? "Enter your password." : signup && v.length < 6 ? "Use at least 6 characters." : ""),
   };
 
   function validate(form, signup) {
@@ -18907,9 +18896,10 @@ FHC.page("whitespace", {
     const slot = document.getElementById("tb-user"); const u = current();
     if (!slot) return;
     if (!u) { slot.innerHTML = ""; return; }
-    const ini = (u.firstName[0] + (u.lastName[0] || "")).toUpperCase();
+    const name = ((u.firstName || "") + " " + (u.lastName || "")).trim() || u.email;
+    const ini = (u.firstName ? u.firstName[0] + (u.lastName || "").slice(0, 1) : u.email[0]).toUpperCase();
     slot.innerHTML = `<span class="tb__user" title="${esc(u.email)}"><span class="tb__avatar">${esc(ini)}</span>
-      <span class="tb__user-name">${esc(u.firstName)} ${esc(u.lastName)}</span></span>
+      <span class="tb__user-name">${esc(name)}</span></span>
       <button type="button" class="tb__btn" id="tb-logout" title="Log out">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button>`;
   }
@@ -18941,8 +18931,7 @@ FHC.page("whitespace", {
     const v = values(form), email = v.email.toLowerCase(), all = users();
     if (all[email]) { msg("An account with this email already exists. Log in instead."); return; }
     const salt = newSalt();
-    all[email] = { email, firstName: v.firstName, lastName: v.lastName, mobile: v.mobile,
-      salt, hash: await hash(v.password, salt), createdAt: new Date().toISOString() };
+    all[email] = { email, salt, hash: await hash(v.password, salt), createdAt: new Date().toISOString() };
     write(USERS, all);
     signIn(email);
   }
