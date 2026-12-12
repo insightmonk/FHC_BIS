@@ -1,0 +1,5 @@
+.DS_Store
+*.pem
+*.backup.html
+node_modules/
+.env
